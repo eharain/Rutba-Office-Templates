@@ -8,7 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Base, buildSample } from '@rutba/database';
 import { SAMPLE_IDS } from '../data-files/index.js';
-import { ORDER, PARTS, WEEK, WEEK_PARTS } from './samples-parts.js';
+import { ORDER, PARTS, WEEK, WEEK_PARTS, YEAR_END } from './samples-parts.js';
 
 test('twenty-five samples, a business of each kind Office is made for, in the start screen\'s order', () => {
   assert.deepEqual(SAMPLE_IDS, ORDER);
@@ -16,7 +16,7 @@ test('twenty-five samples, a business of each kind Office is made for, in the st
 
 test('every sample is checked in exactly one part, and each part has its test file', () => {
   assert.deepEqual(Object.values(PARTS).flat(), ORDER, 'the parts, one after another, are the list');
-  for (const id of WEEK) assert.ok(ORDER.includes(id), `${id} is a sample`);
+  for (const id of [...WEEK, ...YEAR_END]) assert.ok(ORDER.includes(id), `${id} is a sample`);
   assert.deepEqual(Object.values(WEEK_PARTS).flat().sort(), WEEK.slice().sort(), 'each week is in exactly one week part');
   const parts = [...Object.keys(PARTS), ...Object.keys(WEEK_PARTS)];
   const files = fs.readdirSync(new URL('.', import.meta.url)).filter((n) => /^samples-.*\.test\.js$/.test(n)).sort();

@@ -15,7 +15,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Base, buildSample } from '@rutba/database';
 import { sampleSpec, sampleAbout, checkSample } from '../data-files/index.js';
-import { PARTS, WEEK_PARTS } from './samples-parts.js';
+import { PARTS, WEEK_PARTS, YEAR_END } from './samples-parts.js';
 
 /** A sample made in memory, handed to `fn`, then closed. */
 export function made(id, options, fn) {
@@ -129,9 +129,31 @@ function weekTest(id) {
   });
 }
 
+// The barber's queue board shows today and the two days after. Made after
+// closing on Christmas Eve, with the shop shut for the two days that follow,
+// it was empty (the 2.30.0 gate, 24 Dec 2026, from 20:00).
+function yearEndTest(id) {
+  test(`${id}: made late on the evenings around its closed days, checkSample finds nothing`, () => {
+    const found = [];
+    for (const [year, month, day] of [[2026, 11, 24], [2026, 11, 25], [2026, 11, 31], [2027, 0, 1], [2027, 11, 24]]) {
+      for (const seed of [undefined, 7]) {
+        made(id, { today: new Date(year, month, day, 21), ...(seed === undefined ? {} : { seed }) }, (b) => {
+          b.today = `${year}-${String(month + 1).padStart(2, '0')}-${day < 10 ? '0' : ''}${day}`;
+          for (const p of checkSample(b, sampleSpec(id))) found.push(`${b.today}/${seed}: ${p}`);
+        });
+      }
+    }
+    assert.deepEqual(found, []);
+  });
+}
+
 /** Every test of a part: each of its samples' own, or the weeks of a week part's samples. */
 export function samplePart(part) {
-  if (PARTS[part]) for (const id of PARTS[part]) sampleTests(id);
-  else if (WEEK_PARTS[part]) for (const id of WEEK_PARTS[part]) weekTest(id);
+  if (PARTS[part]) {
+    for (const id of PARTS[part]) {
+      sampleTests(id);
+      if (YEAR_END.includes(id)) yearEndTest(id);
+    }
+  } else if (WEEK_PARTS[part]) for (const id of WEEK_PARTS[part]) weekTest(id);
   else throw new Error(`no part of the samples called ${part}`);
 }

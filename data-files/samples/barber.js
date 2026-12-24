@@ -698,7 +698,8 @@ export function fill(base, { r, cal, days = 380, ahead = 14 }) {
     const wd = at.getDay();
     const month = at.getMonth();
     const date = cal.day(d);
-    const closed = (month === 11 && (at.getDate() === 25 || at.getDate() === 26)) || (month === 0 && at.getDate() === 1);
+    // Never two days running: made after closing on the eve, the queue board still has the bookings of the day after.
+    const closed = (month === 11 && at.getDate() === 25) || (month === 0 && at.getDate() === 1);
 
     // The day the renter leaves: most of their regulars stay with the shop and go to whoever is free.
     if (d === leaver.to) for (const c of clients) if (c.pref === leaver) { if (r.chance(0.3)) c.lapsed = true; else c.pref = r.chance(0.5) ? newcomer : null; }

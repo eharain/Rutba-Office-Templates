@@ -20,6 +20,9 @@ export const PARTS = {
 /** The stock-keeping and invoicing samples, made on each day of a week as well (samples-checks.js). */
 export const WEEK = ['trading', 'builder', 'garage', 'cafe'];
 
+/** The samples with a board of the next few days, made on the evenings before their closed days as well, in the part that has them. */
+export const YEAR_END = ['barber'];
+
 /**
  * Their weeks, in two parts of their own (tests/samples-<part>.test.js): a
  * week makes its sample seventeen times, and the four took a third of the
