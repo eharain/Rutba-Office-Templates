@@ -616,6 +616,7 @@ export function fill(base, { r, cal, days = 450 }) {
   // The dealer closes on Christmas Day, Boxing Day and New Year's Day.
   const closed = (d) => { const t = cal.at(d); const m = t.getMonth(); const day = t.getDate(); return (m === 11 && (day === 25 || day === 26)) || (m === 0 && day === 1); };
   const nextOpen = (d) => { while (closed(d)) d++; return d; };
+  const lastOpen = (d) => { while (closed(d)) d--; return d; };
   const yearOf = (d) => cal.at(d).getFullYear();
   const numbers = {};
   const number = (prefix, d) => { const y = yearOf(d); const k = `${prefix}${y}`; numbers[k] = (numbers[k] || 0) + 1; return `${prefix}-${y}-${String(numbers[k]).padStart(4, '0')}`; };
@@ -887,8 +888,8 @@ export function fill(base, { r, cal, days = 450 }) {
     }
     // A few bought without a test drive, from the website.
     if (r.chance(0.12)) { const list = forSale(); if (list.length) { const car = r.pick(list); const c = newCustomer(d, 'Website'); sell(d, car, c, sellerOn(d), null); } }
-    // Every day ends with at least one car reserved, as a dealer this size has.
-    if (d === 0 && !sales.some((s) => s.status === 'Reserved')) {
+    // The last open day, today or before a holiday, ends with at least one car reserved, as a dealer this size has.
+    if (d === lastOpen(0) && !sales.some((s) => s.status === 'Reserved')) {
       const list = forSale();
       const car = list.length ? list[0] : null;
       if (car) { const c = newCustomer(d); const seller = sellerOn(d); drives.push({ Vehicle: car.id, Customer: c.id, Staff: seller, When: cal.time(d, 9, 30), Outcome: 'Bought', Notes: null }); sell(d, car, c, seller, null); }
@@ -897,8 +898,7 @@ export function fill(base, { r, cal, days = 450 }) {
   // And at least one valuation still open, a customer weighing the offer, so Part-exchange valuation has one
   // to print: made on the last day the forecourt was open, today or before a holiday.
   if (!valuations.some((v) => v.outcome === 'Open' && v.validUntil >= 0)) {
-    let d = 0;
-    while (closed(d)) d--;
+    const d = lastOpen(0);
     value(d, newCustomer(d), sellerOn(d), null);
   }
   // Test drives booked for the coming week.

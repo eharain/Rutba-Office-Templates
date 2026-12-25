@@ -131,11 +131,13 @@ function weekTest(id) {
 
 // The barber's queue board shows today and the two days after. Made after
 // closing on Christmas Eve, with the shop shut for the two days that follow,
-// it was empty (the 2.30.0 gate, 24 Dec 2026, from 20:00).
+// it was empty (the 2.30.0 gate, 24 Dec 2026, from 20:00). The cars sample
+// kept its one reserved car for a day that was open, so made on 26 December
+// its Deposits held report could have no records.
 function yearEndTest(id) {
   test(`${id}: made late on the evenings around its closed days, checkSample finds nothing`, () => {
     const found = [];
-    for (const [year, month, day] of [[2026, 11, 24], [2026, 11, 25], [2026, 11, 31], [2027, 0, 1], [2027, 11, 24]]) {
+    for (const [year, month, day] of [[2026, 11, 24], [2026, 11, 25], [2026, 11, 26], [2026, 11, 31], [2027, 0, 1], [2027, 11, 24]]) {
       for (const seed of [undefined, 7]) {
         made(id, { today: new Date(year, month, day, 21), ...(seed === undefined ? {} : { seed }) }, (b) => {
           b.today = `${year}-${String(month + 1).padStart(2, '0')}-${day < 10 ? '0' : ''}${day}`;
